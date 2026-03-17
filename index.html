@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>虾一菜谱 🦐</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --primary-dark: #ee5a5a;
+            --secondary: #4ecdc4;
+            --dark: #2d3436;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --shadow: 0 4px 15px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .logo span { color: var(--dark); }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: 1px solid #ddd;
+        }
+
+        .btn-secondary:hover { background: #e9ecef; }
+
+        .btn-danger { background: #dc3545; color: white; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .search-bar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.8rem 1rem;
+            border: 2px solid #eee;
+            border-radius: var(--radius);
+            font-size: 1rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .filter-select {
+            padding: 0.8rem 1rem;
+            border: 2px solid #eee;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            cursor: pointer;
+            background: white;
+        }
+
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .recipe-card {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .recipe-card:hover { transform: translateY(-5px); }
+
+        .recipe-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #ddd 0%, #eee 100%);
+        }
+
+        .recipe-content { padding: 1.2rem; }
+
+        .recipe-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .recipe-meta {
+            display: flex;
+            gap: 1rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .recipe-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .recipe-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: var(--light);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .tag.category {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .detail-view {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .detail-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #ddd 0%, #eee 100%);
+        }
+
+        .detail-content { padding: 2rem; }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .detail-title {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .detail-info {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .info-item { text-align: center; }
+
+        .info-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .info-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .scaling-section {
+            background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+            border: 2px solid #ffebee;
+        }
+
+        .scaling-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .scaling-title {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .scaling-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .serving-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .serving-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .serving-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .scaling-slider {
+            width: 200px;
+            height: 8px;
+            border-radius: 4px;
+            -webkit-appearance: none;
+            background: #ddd;
+        }
+
+        .scaling-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ingredients-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .ingredient-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 1rem;
+            background: var(--light);
+            border-radius: 8px;
+        }
+
+        .ingredient-name { font-weight: 500; }
+
+        .ingredient-amount {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .steps-list { margin-bottom: 2rem; }
+
+        .step-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: var(--radius);
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step-text { line-height: 1.6; }
+
+        .notes-section {
+            background: #fff9c4;
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+        }
+
+        .form-view {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group { margin-bottom: 1.5rem; }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid #eee;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-textarea { min-height: 100px; resize: vertical; }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .image-upload {
+            border: 2px dashed #ddd;
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .image-upload:hover {
+            border-color: var(--primary);
+        }
+
+        .image-upload.has-image { padding: 0; border-style: solid; }
+
+        .image-upload img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: var(--radius);
+        }
+
+        .image-upload-text { color: var(--gray); }
+
+        .upload-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .ingredient-editor {
+            border: 1px solid #ddd;
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .ingredient-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .ingredient-row input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .ingredient-row input[type="number"] { max-width: 80px; }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            width: 32px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .step-editor { margin-bottom: 1rem; }
+
+        .step-editor textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--gray);
+        }
+
+        .empty-icon { font-size: 4rem; margin-bottom: 1rem; }
+
+        .empty-text {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray);
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+
+        .back-btn:hover { color: var(--primary); }
+
+        .favorite-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .favorite-btn.active { color: #ffd700; }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .header { padding: 1rem; }
+            .detail-image { height: 250px; }
+            .recipe-grid { grid-template-columns: 1fr; }
+            .scaling-slider { width: 120px; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo" onclick="showHome()">🦐 <span>虾一菜谱</span></div>
+        <button class="btn btn-primary" onclick="showForm()">➕ 添加菜谱</button>
+    </header>
+
+    <main class="container" id="app">
+        <div id="homeView">
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="🔍 搜索菜谱..." id="searchInput" oninput="renderRecipes()">
+                <select class="filter-select" id="categoryFilter" onchange="renderRecipes()">
+                    <option value="">全部分类</option>
+                    <option value="早餐">🌅 早餐</option>
+                    <option value="午餐">☀️ 午餐</option>
+                    <option value="晚餐">🌙 晚餐</option>
+                    <option value="小吃">🍿 小吃</option>
+                    <option value="甜点">🍰 甜点</option>
+                    <option value="饮品">🥤 饮品</option>
+                </select>
+                <select class="filter-select" id="timeFilter" onchange="renderRecipes()">
+                    <option value="">任何时间</option>
+                    <option value="15">15 分钟内</option>
+                    <option value="30">30 分钟内</option>
+                    <option value="60">1 小时内</option>
+                </select>
+            </div>
+            <div class="recipe-grid" id="recipeGrid"></div>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-icon">🍳</div>
+                <div class="empty-text">还没有菜谱</div>
+                <button class="btn btn-primary" onclick="showForm()">添加第一个菜谱</button>
+            </div>
+        </div>
+
+        <div id="detailView" style="display: none;"></div>
+        <div id="formView" style="display: none;"></div>
+    </main>
+
+    <script>
+        let recipes = JSON.parse(localStorage.getItem('xiaoYiRecipes')) || [];
+        let currentView = 'home';
+        let editingId = null;
+        let currentScale = 1;
+
+        function saveRecipes() {
+            localStorage.setItem('xiaoYiRecipes', JSON.stringify(recipes));
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        function showHome() {
+            currentView = 'home';
+            document.getElementById('homeView').style.display = 'block';
+            document.getElementById('detailView').style.display = 'none';
+            document.getElementById('formView').style.display = 'none';
+            renderRecipes();
+        }
+
+        function renderRecipes() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const maxTime = document.getElementById('timeFilter').value;
+
+            let filtered = recipes.filter(r => {
+                const matchSearch = !search || 
+                    r.name.toLowerCase().includes(search) ||
+                    r.ingredients.some(i => i.name.toLowerCase().includes(search));
+                const matchCategory = !category || r.category === category;
+                const matchTime = !maxTime || r.time <= parseInt(maxTime);
+                return matchSearch && matchCategory && matchTime;
+            });
+
+            const grid = document.getElementById('recipeGrid');
+            const empty = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                grid.style.display = 'none';
+                empty.style.display = 'block';
+            } else {
+                grid.style.display = 'grid';
+                empty.style.display = 'none';
+                grid.innerHTML = filtered.map(r => `
+                    <div class="recipe-card fade-in" onclick="showDetail('${r.id}')">
+                        <img class="recipe-image" src="${r.image || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22><rect fill=%22%23eee%22 width=%22400%22 height=%22300%22/><text fill=%22%23aaa%22 font-size=%2240%22 x=%22180%22 y=%22160%22>🍳</text></svg>'}" 
+                            onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22><rect fill=%22%23eee%22 width=%22400%22 height=%22300%22/><text fill=%22%23aaa%22 font-size=%2240%22 x=%22180%22 y=%22160%22>🍳</text></svg>'">
+                        <div class="recipe-content">
+                            <div class="recipe-title">${r.name}</div>
+                            <div class="recipe-meta">
+                                <span>⏱️ ${r.time} 分钟</span>
+                                <span>📊 ${r.difficulty}</span>
+                                <span>👤 ${r.servings} 人份</span>
+                            </div>
+                            <div class="recipe-tags">
+                                <span class="tag category">${r.category}</span>
+                                ${r.favorite ? '<span class="tag">⭐ 收藏</span>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function showDetail(id) {
+            currentView = 'detail';
+            const recipe = recipes.find(r => r.id === id);
+            if (!recipe) return;
+
+            currentScale = 1;
+
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('detailView').style.display = 'block';
+            document.getElementById('formView').style.display = 'none';
+
+            const detail = document.getElementById('detailView');
+            detail.innerHTML = `
+                <div class="detail-view fade-in">
+                    <img class="detail-image" src="${recipe.image || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22><rect fill=%22%23eee%22 width=%22400%22 height=%22300%22/><text fill=%22%23aaa%22 font-size=%2240%22 x=%22180%22 y=%22160%22>🍳</text></svg>'}" 
+                        onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22><rect fill=%22%23eee%22 width=%22400%22 height=%22300%22/><text fill=%22%23aaa%22 font-size=%2240%22 x=%22180%22 y=%22160%22>🍳</text></svg>'">
+                    <div class="detail-content">
+                        <div class="detail-header">
+                            <div class="detail-title">${recipe.name}</div>
+                            <div class="detail-actions">
+                                <button class="favorite-btn ${recipe.favorite ? 'active' : ''}" onclick="toggleFavorite('${recipe.id}')">${recipe.favorite ? '⭐' : '☆'}</button>
+                                <button class="btn btn-secondary" onclick="showForm('${recipe.id}')">✏️ 编辑</button>
+                                <button class="btn btn-danger" onclick="deleteRecipe('${recipe.id}')">🗑️ 删除</button>
+                            </div>
+                        </div>
+                        <div class="detail-info">
+                            <div class="info-item"><div class="info-value">${recipe.time}</div><div class="info-label">分钟</div></div>
+                            <div class="info-item"><div class="info-value">${recipe.difficulty}</div><div class="info-label">难度</div></div>
+                            <div class="info-item"><div class="info-value">${recipe.category}</div><div class="info-label">分类</div></div>
+                        </div>
+                        <div class="scaling-section">
+                            <div class="scaling-header">
+                                <div class="scaling-title">📊 调整份量</div>
+                                <div class="scaling-controls">
+                                    <button class="serving-btn" onclick="adjustScale(-1)">−</button>
+                                    <div class="serving-display"><span id="servingCount">${recipe.servings}</span> 人份</div>
+                                    <button class="serving-btn" onclick="adjustScale(1)">+</button>
+                                    <input type="range" class="scaling-slider" min="0.5" max="4" step="0.5" value="1" oninput="adjustScaleBySlider(this.value)" id="scaleSlider">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="section-title">🥘 食材</div>
+                        <div class="ingredients-list" id="ingredientsList"></div>
+                        <div class="section-title">📝 烹饪步骤</div>
+                        <div class="steps-list" id="stepsList"></div>
+                        ${recipe.notes ? `<div class="section-title">💡 备注</div><div class="notes-section">${recipe.notes}</div>` : ''}
+                    </div>
+                </div>
+                <div class="back-btn" onclick="showHome()">← 返回列表</div>
+            `;
+
+            renderIngredients(recipe);
+            renderSteps(recipe);
+        }
+
+        function renderIngredients(recipe) {
+            const list = document.getElementById('ingredientsList');
+            list.innerHTML = recipe.ingredients.map(i => `
+                <div class="ingredient-item">
+                    <span class="ingredient-name">${i.name}</span>
+                    <span class="ingredient-amount">${Math.round(i.amount * currentScale * 10) / 10} ${i.unit}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderSteps(recipe) {
+            const list = document.getElementById('stepsList');
+            list.innerHTML = recipe.steps.map((s, i) => `
+                <div class="step-item">
+                    <div class="step-number">${i + 1}</div>
+                    <div class="step-text">${s}</div>
+                </div>
+            `).join('');
+        }
+
+        function adjustScale(delta) {
+            const recipe = recipes.find(r => r.id === window.currentDetailId);
+            if (!recipe) return;
+
+            const newServings = recipe.servings + delta;
+            if (newServings < 1) return;
+
+            currentScale = newServings / recipe.servings;
+            document.getElementById('servingCount').textContent = newServings;
+            document.getElementById('scaleSlider').value = currentScale;
+            renderIngredients(recipe);
+        }
+
+        function adjustScaleBySlider(value) {
+            const recipe = recipes.find(r => r.id === window.currentDetailId);
+            if (!recipe) return;
+
+            currentScale = parseFloat(value);
+            const newServings = Math.round(recipe.servings * currentScale);
+            document.getElementById('servingCount').textContent = newServings;
+            renderIngredients(recipe);
+        }
+
+        function toggleFavorite(id) {
+            const recipe = recipes.find(r => r.id === id);
+            if (recipe) {
+                recipe.favorite = !recipe.favorite;
+                saveRecipes();
+                showDetail(id);
+            }
+        }
+
+        function deleteRecipe(id) {
+            if (confirm('确定要删除这个菜谱吗？')) {
+                recipes = recipes.filter(r => r.id !== id);
+                saveRecipes();
+                showHome();
+            }
+        }
+
+        let currentImage = null;
+        let tempRecipeId = null;
+
+        function showForm(id = null) {
+            currentView = 'form';
+            editingId = id;
+            tempRecipeId = id || generateId();
+            currentImage = null;
+
+            const recipe = id ? recipes.find(r => r.id === id) : null;
+            if (recipe) currentImage = recipe.image;
+
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('detailView').style.display = 'none';
+            document.getElementById('formView').style.display = 'block';
+
+            const form = document.getElementById('formView');
+            form.innerHTML = `
+                <div class="form-view fade-in">
+                    <div class="form-title">${id ? '✏️ 编辑菜谱' : '➕ 添加菜谱'}</div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">🍳 菜谱名称</label>
+                        <input type="text" class="form-input" id="recipeName" placeholder="例如：红烧肉" value="${recipe?.name || ''}">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">📂 分类</label>
+                            <select class="form-select" id="recipeCategory">
+                                <option value="早餐" ${recipe?.category === '早餐' ? 'selected' : ''}>🌅 早餐</option>
+                                <option value="午餐" ${recipe?.category === '午餐' ? 'selected' : ''}>☀️ 午餐</option>
+                                <option value="晚餐" ${recipe?.category === '晚餐' ? 'selected' : ''}>🌙 晚餐</option>
+                                <option value="小吃" ${recipe?.category === '小吃' ? 'selected' : ''}>🍿 小吃</option>
+                                <option value="甜点" ${recipe?.category === '甜点' ? 'selected' : ''}>🍰 甜点</option>
+                                <option value="饮品" ${recipe?.category === '饮品' ? 'selected' : ''}>🥤 饮品</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">⏱️ 烹饪时间（分钟）</label>
+                            <input type="number" class="form-input" id="recipeTime" placeholder="30" value="${recipe?.time || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📊 难度</label>
+                            <select class="form-select" id="recipeDifficulty">
+                                <option value="简单" ${recipe?.difficulty === '简单' ? 'selected' : ''}>简单</option>
+                                <option value="中等" ${recipe?.difficulty === '中等' ? 'selected' : ''}>中等</option>
+                                <option value="困难" ${recipe?.difficulty === '困难' ? 'selected' : ''}>困难</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">👤 人份</label>
+                            <input type="number" class="form-input" id="recipeServings" placeholder="2" value="${recipe?.servings || 2}">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">📷 菜肴图片</label>
+                        <div class="image-upload ${currentImage ? 'has-image' : ''}" onclick="document.getElementById('imageInput').click()">
+                            ${currentImage ? 
+                                `<img src="${currentImage}" id="previewImage">` :
+                                `<div class="image-upload-text"><div class="upload-icon">📷</div>点击上传图片</div>`
+                            }
+                        </div>
+                        <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+                        ${currentImage ? '<button type="button" class="btn btn-secondary" onclick="removeImage()" style="margin-top:0.5rem">🗑️ 删除图片</button>' : ''}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">🥘 食材（每行一个）</label>
+                        <div id="ingredientsEditor"></div>
+                        <button type="button" class="add-btn" onclick="addIngredientRow()">➕ 添加食材</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">📝 烹饪步骤（每行一步）</label>
+                        <div id="stepsEditor"></div>
+                        <button type="button" class="add-btn" onclick="addStepRow()">➕ 添加步骤</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">💡 备注</label>
+                        <textarea class="form-textarea" id="recipeNotes" placeholder="可选的备注...">${recipe?.notes || ''}</textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="showHome()">取消</button>
+                        <button type="button" class="btn btn-primary" onclick="saveRecipe()">💾 保存菜谱</button>
+                    </div>
+                </div>
+                <div class="back-btn" onclick="showHome()">← 返回列表</div>
+            `;
+
+            if (recipe?.ingredients) {
+                recipe.ingredients.forEach(i => addIngredientRow(i.name, i.amount, i.unit));
+            } else {
+                addIngredientRow();
+            }
+
+            if (recipe?.steps) {
+                recipe.steps.forEach(s => addStepRow(s));
+            } else {
+                addStepRow();
+            }
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentImage = e.target.result;
+                const upload = document.querySelector('.image-upload');
+                upload.classList.add('has-image');
+                upload.innerHTML = `<img src="${currentImage}" id="previewImage">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeImage() {
+            currentImage = null;
+            const upload = document.querySelector('.image-upload');
+            upload.classList.remove('has-image');
+            upload.innerHTML = `<div class="image-upload-text"><div class="upload-icon">📷</div>点击上传图片</div>`;
+        }
+
+        function addIngredientRow(name = '', amount = '', unit = '克') {
+            const editor = document.getElementById('ingredientsEditor');
+            const row = document.createElement('div');
+            row.className = 'ingredient-row';
+            row.innerHTML = `
+                <input type="text" placeholder="食材名称" value="${name}">
+                <input type="number" placeholder="份量" value="${amount}">
+                <input type="text" placeholder="单位" value="${unit}" style="max-width:80px">
+                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">×</button>
+            `;
+            editor.appendChild(row);
+        }
+
+        function addStepRow(text = '') {
+            const editor = document.getElementById('stepsEditor');
+            const row = document.createElement('div');
+            row.className = 'step-editor';
+            row.innerHTML = `
+                <textarea placeholder="描述这一步的烹饪方法...">${text}</textarea>
+                <button type="button" class="btn btn-secondary" onclick="this.parentElement.remove()" style="margin-top:0.5rem">🗑️ 删除步骤</button>
+            `;
+            editor.appendChild(row);
+        }
+
+        function saveRecipe() {
+            const name = document.getElementById('recipeName').value.trim();
+            if (!name) {
+                alert('请输入菜谱名称');
+                return;
+            }
+
+            const ingredients = [];
+            document.querySelectorAll('#ingredientsEditor .ingredient-row').forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                const ingName = inputs[0].value.trim();
+                const ingAmount = parseFloat(inputs[1].value) || 0;
+                const ingUnit = inputs[2].value.trim() || '克';
+                if (ingName) ingredients.push({ name: ingName, amount: ingAmount, unit: ingUnit });
+            });
+
+            const steps = [];
+            document.querySelectorAll('#stepsEditor textarea').forEach(textarea => {
+                const text = textarea.value.trim();
+                if (text) steps.push(text);
+            });
+
+            const recipe = {
+                id: editingId || tempRecipeId,
+                name: name,
+                category: document.getElementById('recipeCategory').value,
+                time: parseInt(document.getElementById('recipeTime').value) || 0,
+                difficulty: document.getElementById('recipeDifficulty').value,
+                servings: parseInt(document.getElementById('recipeServings').value) || 2,
+                image: currentImage,
+                ingredients: ingredients,
+                steps: steps,
+                notes: document.getElementById('recipeNotes').value.trim(),
+                favorite: false,
+                createdAt: editingId ? recipes.find(r => r.id === editingId)?.createdAt : new Date().toISOString()
+            };
+
+            if (editingId) {
+                const index = recipes.findIndex(r => r.id === editingId);
+                if (index !== -1) recipes[index] = recipe;
+            } else {
+                recipes.push(recipe);
+            }
+
+            saveRecipes();
+            showDetail(recipe.id);
+        }
+
+        // Fix detail view scale
+        const originalShowDetail = showDetail;
+        showDetail = function(id) {
+            window.currentDetailId = id;
+            originalShowDetail(id);
+        };
+
+        // Initialize
+        renderRecipes();
+    </script>
+</body>
+</html>
